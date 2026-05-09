@@ -1,0 +1,318 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Solot — "space picnic" palette: indigo nights + olive/sand picnic + mauve
+   highlights. Brand tokens (hex / hsl):
+     golden-sand   #cacf85  hsl(64 44% 67%)   primary / brand mark
+     muted-olive   #8cba80  hsl(108 30% 62%)  accent / success
+     space-indigo  #111d4a  hsl(227 63% 18%)  dark surfaces / heading text
+     periwinkle    #c4c6e7  hsl(237 42% 84%)  light surfaces / soft fills
+     mauve         #baa5ff  hsl(254 100% 82%) hover glow / secondary accent */
+
+:root {
+  --button-outline: rgba(40, 35, 80, 0.08);
+  --badge-outline: rgba(40, 35, 80, 0.05);
+  --opaque-button-border-intensity: -8;
+  --elevate-1: rgba(125, 132, 178, 0.06);
+  --elevate-2: rgba(125, 132, 178, 0.12);
+
+  /* Light mode — cream/periwinkle picnic blanket with indigo text */
+  --background: 237 42% 95%;           /* lighter periwinkle  */
+  --foreground: 227 63% 18%;           /* space-indigo        */
+  --border: 237 32% 82%;
+  --card: 60 30% 97%;                  /* cream-ish surface   */
+  --card-foreground: 227 63% 18%;
+  --card-border: 237 32% 86%;
+  --sidebar: 237 42% 92%;
+  --sidebar-foreground: 227 63% 18%;
+  --sidebar-border: 237 32% 82%;
+  --sidebar-primary: 64 44% 55%;       /* golden-sand deeper  */
+  --sidebar-primary-foreground: 227 63% 14%;
+  --sidebar-accent: 254 100% 90%;      /* mauve light         */
+  --sidebar-accent-foreground: 227 63% 18%;
+  --sidebar-ring: 64 44% 55%;
+  --popover: 60 30% 97%;
+  --popover-foreground: 227 63% 18%;
+  --popover-border: 237 32% 84%;
+  --primary: 64 44% 50%;               /* golden-sand (deeper for contrast) */
+  --primary-foreground: 227 63% 14%;
+  --secondary: 237 42% 88%;
+  --secondary-foreground: 227 63% 18%;
+  --muted: 237 32% 92%;
+  --muted-foreground: 227 30% 40%;
+  --accent: 108 30% 62%;               /* muted-olive         */
+  --accent-foreground: 227 63% 14%;
+  --destructive: 348 70% 55%;
+  --destructive-foreground: 60 30% 97%;
+  --input: 237 32% 85%;
+  --ring: 64 44% 50%;
+  --chart-1: 64 44% 55%;
+  --chart-2: 108 30% 62%;
+  --chart-3: 254 100% 82%;
+  --chart-4: 237 42% 70%;
+  --chart-5: 227 63% 35%;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --radius: 0.625rem;
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 2px 4px -1px hsl(0 0% 0% / 0);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 4px 6px -1px hsl(0 0% 0% / 0);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 8px 10px -1px hsl(0 0% 0% / 0);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+}
+
+.dark {
+  --button-outline: rgba(217, 219, 241, 0.10);
+  --badge-outline: rgba(217, 219, 241, 0.06);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(217, 219, 241, 0.05);
+  --elevate-2: rgba(217, 219, 241, 0.10);
+
+  /* Dark mode — deep space-indigo night with mauve highlights */
+  --background: 227 63% 11%;           /* deeper than space-indigo */
+  --foreground: 237 42% 92%;           /* periwinkle very light    */
+  --border: 227 40% 22%;
+  --card: 227 50% 15%;
+  --card-foreground: 237 42% 92%;
+  --card-border: 227 40% 24%;
+  --sidebar: 227 60% 13%;
+  --sidebar-foreground: 237 42% 92%;
+  --sidebar-border: 227 40% 22%;
+  --sidebar-primary: 64 44% 67%;       /* golden-sand              */
+  --sidebar-primary-foreground: 227 63% 12%;
+  --sidebar-accent: 254 100% 82%;      /* mauve                    */
+  --sidebar-accent-foreground: 227 63% 12%;
+  --sidebar-ring: 64 44% 67%;
+  --popover: 227 50% 14%;
+  --popover-foreground: 237 42% 92%;
+  --popover-border: 227 40% 24%;
+  --primary: 64 44% 67%;               /* golden-sand              */
+  --primary-foreground: 227 63% 12%;
+  --secondary: 227 40% 22%;
+  --secondary-foreground: 237 42% 92%;
+  --muted: 227 40% 18%;
+  --muted-foreground: 237 22% 70%;
+  --accent: 254 100% 82%;              /* mauve                    */
+  --accent-foreground: 227 63% 12%;
+  --destructive: 348 75% 65%;
+  --destructive-foreground: 60 30% 97%;
+  --input: 227 40% 24%;
+  --ring: 64 44% 67%;
+  --chart-1: 64 44% 67%;
+  --chart-2: 108 30% 62%;
+  --chart-3: 254 100% 82%;
+  --chart-4: 237 42% 84%;
+  --chart-5: 348 70% 75%;
+
+  --shadow-2xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-xs: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+  --shadow-sm: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
+  --shadow: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 1px 2px -1px hsl(0 0% 0% / 0);
+  --shadow-md: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 2px 4px -1px hsl(0 0% 0% / 0);
+  --shadow-lg: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 4px 6px -1px hsl(0 0% 0% / 0);
+  --shadow-xl: 0px 2px 0px 0px hsl(0 0% 0% / 0), 0px 8px 10px -1px hsl(0 0% 0% / 0);
+  --shadow-2xl: 0px 2px 0px 0px hsl(0 0% 0% / 0);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  input[type='search']::-webkit-search-cancel-button {
+    @apply hidden;
+  }
+  [contenteditable][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
+  .no-default-hover-elevate {}
+  .no-default-active-elevate {}
+
+  .toggle-elevate::before,
+  .toggle-elevate-2::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: -1;
+  }
+  .toggle-elevate.toggle-elevated::before {
+    background-color: var(--elevate-2);
+  }
+  .border.toggle-elevate::before {
+    inset: -1px;
+  }
+  .hover-elevate:not(.no-default-hover-elevate),
+  .active-elevate:not(.no-default-active-elevate),
+  .hover-elevate-2:not(.no-default-hover-elevate),
+  .active-elevate-2:not(.no-default-active-elevate) {
+    position: relative;
+    z-index: 0;
+  }
+  .hover-elevate:not(.no-default-hover-elevate)::after,
+  .active-elevate:not(.no-default-active-elevate)::after,
+  .hover-elevate-2:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:not(.no-default-active-elevate)::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    border-radius: inherit;
+    z-index: 999;
+  }
+  .hover-elevate:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-1);
+  }
+  .hover-elevate-2:hover:not(.no-default-hover-elevate)::after,
+  .active-elevate-2:active:not(.no-default-active-elevate)::after {
+    background-color: var(--elevate-2);
+  }
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate-2:not(.no-hover-interaction-elevate)::after,
+  .border.active-elevate-2:not(.no-active-interaction-elevate)::after,
+  .border.hover-elevate:not(.no-hover-interaction-elevate)::after {
+    inset: -1px;
+  }
+}
+
+/* Glow effect for the hero / safety badges */
+.glow-primary {
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.4), 0 0 24px -4px hsl(var(--primary) / 0.45);
+}
+.glow-accent {
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.4), 0 0 24px -4px hsl(var(--accent) / 0.45);
+}
+
+/* Animated feature card — hovers with a glow + soft lift, and the inner
+   gradient "breathes" on hover. */
+.feature-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  background:
+    linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--card)) 60%, hsl(var(--accent) / 0.10) 100%);
+}
+.feature-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, hsl(var(--primary) / 0), hsl(var(--accent) / 0));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  transition: background 280ms ease, opacity 280ms ease;
+  opacity: 0;
+  pointer-events: none;
+}
+.feature-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 50% 0%, hsl(var(--accent) / 0.18), transparent 70%);
+  opacity: 0;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+.feature-card:hover {
+  transform: translateY(-4px);
+  border-color: hsl(var(--primary) / 0.55);
+  box-shadow:
+    0 0 0 1px hsl(var(--primary) / 0.45),
+    0 18px 38px -16px hsl(var(--primary) / 0.45),
+    0 0 32px -10px hsl(var(--accent) / 0.55);
+}
+.feature-card:hover::before {
+  background: linear-gradient(135deg, hsl(var(--primary) / 0.7), hsl(var(--accent) / 0.7));
+  opacity: 1;
+}
+.feature-card:hover::after { opacity: 1; }
+.feature-card .icon-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 12px;
+  background: hsl(var(--accent) / 0.25);
+  color: hsl(var(--primary));
+  transition: transform 260ms ease, background 260ms ease, color 260ms ease;
+}
+.feature-card:hover .icon-bubble {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  transform: rotate(-6deg) scale(1.08);
+}
+
+/* Floating cat — gentle idle wiggle for the hero logo */
+@keyframes catFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-6px) rotate(2deg); }
+}
+.cat-float { animation: catFloat 3.6s ease-in-out infinite; transform-origin: center; }
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* /app page — space-picnic backdrop. Soft periwinkle->cream wash in light
+   mode; deep indigo with a mauve aurora in dark mode. Performance-light:
+   one fixed background gradient + one radial glow, no JS. */
+.app-shell {
+  background:
+    radial-gradient(60% 50% at 80% 0%, hsl(var(--accent) / 0.16), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, hsl(var(--primary) / 0.14), transparent 70%),
+    linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background)) 100%);
+  background-attachment: fixed;
+}
+
+/* Card lift used on the chat panel + side panels in /app. Soft sand glow on
+   hover so the page doesn't feel static. */
+.picnic-card {
+  background: linear-gradient(180deg, hsl(var(--card)) 0%, hsl(var(--card)) 100%);
+  box-shadow: 0 1px 0 hsl(var(--card-border)), 0 12px 30px -22px hsl(var(--primary) / 0.35);
+  transition: box-shadow 240ms ease, border-color 240ms ease;
+}
+.picnic-card:hover {
+  box-shadow: 0 1px 0 hsl(var(--card-border)), 0 16px 36px -18px hsl(var(--primary) / 0.45);
+}
+
+/* Network/status pill in the header */
+.pill-glow {
+  box-shadow: 0 0 0 1px hsl(var(--primary) / 0.30), 0 0 18px -6px hsl(var(--accent) / 0.45);
+}
+
+/* User chat bubble — gradient sand with a soft mauve outline ring */
+.bubble-user {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary) / 0.85) 100%);
+  color: hsl(var(--primary-foreground));
+  box-shadow: 0 0 0 1px hsl(var(--accent) / 0.30), 0 8px 22px -14px hsl(var(--primary) / 0.55);
+}
+
+/* Assistant bubble — cream/indigo surface with a hairline accent edge */
+.bubble-assistant {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  box-shadow: inset 0 0 0 1px hsl(var(--accent) / 0.18);
+}

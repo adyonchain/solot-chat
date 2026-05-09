@@ -1,0 +1,19 @@
+[package]
+name = "action_passport"
+version = "0.1.0"
+description = "Tiny on-chain action log for Solana Copilot Chat"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "action_passport"
+
+[features]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.30.1"
