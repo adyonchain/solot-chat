@@ -32,6 +32,7 @@ import {
   createTransactionMessage,
   getBase58Decoder,
   getTransactionEncoder,
+  pipe,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
 } from "@solana/kit";
@@ -134,22 +135,30 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
       await connection.getLatestBlockhash();
     console.log("[Solot] got blockhash", blockhash.slice(0, 8));
 
-    let message = createTransactionMessage({ version: 0 });
-    message = setTransactionMessageFeePayer(fromAddr, message);
-    message = setTransactionMessageLifetimeUsingBlockhash(
-      {
-        blockhash: blockhash as any,
-        lastValidBlockHeight: BigInt(lastValidBlockHeight),
-      },
-      message
-    );
-    message = appendTransactionMessageInstruction(
-      getTransferSolInstruction({
-        source: fromAddr as any,
-        destination: toAddr,
-        amount: BigInt(lamports),
-      }),
-      message
+    // @solana/kit accumulates type information at every step (fee payer,
+    // lifetime, instructions). Reassigning over the same `let` variable
+    // erases those types and fails to compile — `pipe()` threads each
+    // result into the next call while keeping the types intact.
+    const message = pipe(
+      createTransactionMessage({ version: 0 }),
+      (m) => setTransactionMessageFeePayer(fromAddr, m),
+      (m) =>
+        setTransactionMessageLifetimeUsingBlockhash(
+          {
+            blockhash: blockhash as any,
+            lastValidBlockHeight: BigInt(lastValidBlockHeight),
+          },
+          m
+        ),
+      (m) =>
+        appendTransactionMessageInstruction(
+          getTransferSolInstruction({
+            source: fromAddr as any,
+            destination: toAddr,
+            amount: BigInt(lamports),
+          }),
+          m
+        )
     );
 
     const compiled = compileTransaction(message);
@@ -189,7 +198,8 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
       isEmbedded ? "embedded(sign+send)" : "external(provider)"
     );
 
-    const doSign = async (): Promise<{ signature: Uint8Array }> => {
+    // Returns the transaction signature as a base58 string.
+    const doSign = async (): Promise<string> => {
       if (isEmbedded) {
         // Step 1: ask Privy to sign (opens in-app approval modal).
         const { signedTransaction } = (await signTransaction({
@@ -206,15 +216,11 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
         } as any)) as { signedTransaction: Uint8Array };
         console.log("[Solot] embedded signed, broadcasting via RPC");
         // Step 2: broadcast the signed bytes through our RPC.
-        const rawSignature = await connection.sendRawTransaction(
-          signedTransaction,
-          { skipPreflight: false, maxRetries: 5 }
-        );
-        // sendRawTransaction returns a base58 string; decode for parity
-        // with the wallet-standard Uint8Array format the rest of the
-        // function expects.
-        const bs58 = await import("bs58");
-        return { signature: bs58.default.decode(rawSignature) };
+        // sendRawTransaction already returns the signature as base58.
+        return connection.sendRawTransaction(signedTransaction, {
+          skipPreflight: false,
+          maxRetries: 5,
+        });
       }
       if (provider?.signAndSendTransaction) {
         const out = await provider.signAndSendTransaction({
@@ -222,7 +228,8 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
           chain,
         });
         const first = Array.isArray(out) ? out[0] : out;
-        return { signature: first.signature as Uint8Array };
+        // Wallet-standard wallets return the signature as raw bytes.
+        return getBase58Decoder().decode(first.signature as Uint8Array);
       }
       throw new Error(
         "Could not find a way to sign with the connected wallet."
@@ -241,11 +248,9 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
       )
     );
 
-    let signResult: { signature: Uint8Array };
+    let sigBase58: string;
     try {
-      signResult = (await Promise.race([doSign(), signTimeout])) as {
-        signature: Uint8Array;
-      };
+      sigBase58 = await Promise.race([doSign(), signTimeout]);
     } catch (err: any) {
       const msg = String(err?.message ?? err ?? "");
       if (/funding is not enabled/i.test(msg)) {
@@ -255,9 +260,7 @@ function PrivyWalletInner({ children }: { children: React.ReactNode }) {
       }
       throw err;
     }
-    const { signature } = signResult;
 
-    const sigBase58 = getBase58Decoder().decode(signature);
     console.log("[Solot] signature received", sigBase58.slice(0, 12));
 
     // Polling-based confirmation. The web3.js confirmTransaction with
@@ -604,33 +607,4 @@ function PrivyMisconfiguredScreen({
       </div>
     </div>
   );
-}
-
-// --- helpers ---------------------------------------------------------------
-
-const BASE58_ALPHABET =
-  "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-
-/** Tiny base58 encoder — avoids pulling in `bs58` just for this one path. */
-function uint8ToBase58(bytes: Uint8Array): string {
-  if (bytes.length === 0) return "";
-  let zeroes = 0;
-  while (zeroes < bytes.length && bytes[zeroes] === 0) zeroes++;
-  const digits: number[] = [];
-  for (let i = zeroes; i < bytes.length; i++) {
-    let carry = bytes[i];
-    for (let j = 0; j < digits.length; j++) {
-      carry += digits[j] << 8;
-      digits[j] = carry % 58;
-      carry = (carry / 58) | 0;
-    }
-    while (carry > 0) {
-      digits.push(carry % 58);
-      carry = (carry / 58) | 0;
-    }
-  }
-  let out = "";
-  for (let i = 0; i < zeroes; i++) out += "1";
-  for (let i = digits.length - 1; i >= 0; i--) out += BASE58_ALPHABET[digits[i]];
-  return out;
 }

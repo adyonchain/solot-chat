@@ -103,7 +103,7 @@ Every `send_sol` request runs through this pipeline before the user is asked to 
 1. **Backend** computes deterministic heuristics:
    - `share = amount / balance`
    - `recipientIsKnown = passport.recentRecipients.includes(to)`
-2. **Backend** asks Claude (model: `claude_sonnet_4_6`) to write a 1–3 sentence explanation grounded in those facts. The system prompt forbids invented details.
+2. **Backend** asks Claude (model: `claude-sonnet-4-6`, configurable via `ANTHROPIC_MODEL`) to write a 1–3 sentence explanation grounded in those facts. The system prompt forbids invented details.
 3. **Backend** computes a numeric safety score (0–100) and a level (`low`/`medium`/`high`) from the heuristics.
 4. **Frontend** renders a `PendingTransferCard` with the explanation, score, and risk flags. The user clicks **Approve & sign** — the embedded keypair signs the tx — and only then does the SOL move.
 5. After confirmation, the frontend POSTs to `/api/passport/:wallet/record`, which is the off-chain analogue of calling `update_last_action` on the Anchor program.

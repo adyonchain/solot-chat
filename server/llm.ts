@@ -48,6 +48,11 @@ const TOOL: Anthropic.Tool = {
   },
 };
 
+// Anthropic model ID. Note: real model IDs use hyphens ("claude-sonnet-4-6"),
+// not underscores — an invalid ID makes every API call fail silently and the
+// app permanently falls back to the regex parser.
+const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
+
 let _client: Anthropic | null = null;
 function client(): Anthropic | null {
   if (_client) return _client;
@@ -62,7 +67,7 @@ export async function parseIntent(message: string, lang: "en" | "es" = "en"): Pr
   if (c) {
     try {
       const resp = await c.messages.create({
-        model: "claude_sonnet_4_6",
+        model: MODEL,
         max_tokens: 512,
         system: systemPromptFor(lang),
         tools: [TOOL],
@@ -186,7 +191,7 @@ export async function explainTransfer(args: {
   if (c) {
     try {
       const resp = await c.messages.create({
-        model: "claude_sonnet_4_6",
+        model: MODEL,
         max_tokens: 260,
         system: lang === "es" ? systemES : systemEN,
         messages: [{ role: "user", content: facts }],
