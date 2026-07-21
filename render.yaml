@@ -1,0 +1,31 @@
+# Render Blueprint — deploys Solot Chat as a single Node web service.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# The Express server serves both the API and the built React frontend
+# on the same port, so one free web service is all we need.
+#
+# NOTE (free plan): the service spins down after ~15 min of inactivity
+# (first visit takes ~30-60s to wake) and the filesystem is ephemeral,
+# so the SQLite passport mirror resets on each deploy/restart. Fine for
+# a devnet demo.
+services:
+  - type: web
+    name: solot-chat
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      # Set the actual values in the Render dashboard (sync: false means
+      # "ask me for the value" — they are never committed to the repo).
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SOLANA_RPC_URL
+        sync: false # e.g. your Helius devnet URL (server-side)
+      - key: VITE_SOLANA_RPC_URL
+        sync: false # same URL — baked into the frontend at build time
+      - key: VITE_PRIVY_APP_ID
+        sync: false # your 25-char Privy App ID
+      - key: NODE_VERSION
+        value: 22.12.0
